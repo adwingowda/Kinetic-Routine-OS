@@ -2,7 +2,8 @@
 
 An interactive, time-aware daily routine, IT placement preparation tracker, and personal lifestyle OS built with **Refractive Liquid Glass UI**, **HTML5 Constellation Physics**, an **8-Segment Orbital Day Dial**, and **Offline PWA Support**.
 
-> **Live Demo:** _Deploying to Vercel..._
+> **Live App:** [https://kinetic-routine-os.vercel.app](https://kinetic-routine-os.vercel.app)  
+> **Repository:** [https://github.com/adwingowda/Kinetic-Routine-OS](https://github.com/adwingowda/Kinetic-Routine-OS)
 
 ---
 
@@ -48,7 +49,8 @@ my_routine/
 ├── roadmap_tracker.md    # Placement & DevOps syllabus checklist
 ├── daily_log.md          # Daily PA check-in template
 ├── PA_GUIDE.md           # Core habits & circadian sleep reset guide
-└── launch_dashboard.bat  # One-click Windows local launcher
+├── launch_dashboard.bat  # One-click Windows local launcher
+└── vercel.json           # Root Vercel rewrite config for clean / deployment
 ```
 
 ---

@@ -1,0 +1,19 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/dashboard/index.html" },
+    { "source": "/styles.css", "destination": "/dashboard/styles.css" },
+    { "source": "/app.js", "destination": "/dashboard/app.js" },
+    { "source": "/manifest.json", "destination": "/dashboard/manifest.json" },
+    { "source": "/sw.js", "destination": "/dashboard/sw.js" },
+    { "source": "/icon.svg", "destination": "/dashboard/icon.svg" },
+    { "source": "/((?!api|dashboard/).*)", "destination": "/dashboard/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(dashboard/)?(index\\.html|styles\\.css|app\\.js|sw\\.js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
+  ]
+}
