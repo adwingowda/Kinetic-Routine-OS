@@ -233,6 +233,61 @@ kbd {
   font-weight: 600;
 }
 
+.account-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.account-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.acc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.auth-modal {
+  width: 92%;
+  max-width: 420px;
+  padding: 24px 26px;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.auth-current-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  margin: 12px 0;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.streak-goal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
 .theme-dots {
   display: flex;
   gap: 7px;
@@ -319,7 +374,7 @@ button { font-family: inherit; }
   border-color: var(--accent);
 }
 
-input[type="text"], input[type="number"], input[type="time"], textarea {
+input[type="text"], input[type="password"], input[type="number"], input[type="time"], textarea {
   background: rgba(5, 6, 12, 0.75);
   border: 1px solid var(--border);
   color: var(--text);
@@ -576,6 +631,10 @@ input:focus, textarea:focus { border-color: var(--accent); }
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
+}
+.mini-heatmap.grid-90 {
+  grid-template-columns: repeat(15, 1fr);
+  gap: 4px;
 }
 .h-cell {
   aspect-ratio: 1;

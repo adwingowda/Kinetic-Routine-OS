@@ -2,7 +2,40 @@
    KINETIC // Constellation, 3D Tilt, Orbital Dial & Ctrl+K
    ========================================================= */
 
-const STORAGE_KEY = "kinetic_routine_os_v8";
+const OWNER_STORAGE_KEY = "kinetic_routine_os_v8";
+const ACCOUNTS_KEY = "kinetic_accounts_v1";
+const ACTIVE_USER_KEY = "kinetic_active_user_v1";
+let currentUser = localStorage.getItem(ACTIVE_USER_KEY) || "owner";
+let authMode = "login";
+
+function activeStorageKey() {
+  return currentUser === "owner" ? OWNER_STORAGE_KEY : `kinetic_profile_${currentUser}`;
+}
+
+async function hashSecret(salt, password) {
+  const input = `${salt}:${password}`;
+  if (window.crypto?.subtle) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return btoa(input);
+}
+
+function getAccounts() {
+  try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch { return {}; }
+}
+
+function saveAccounts(acc) {
+  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc)); } catch {}
+}
+
+function updateAccountUI() {
+  const accounts = getAccounts();
+  const label = currentUser === "owner" ? "Owner" : (accounts[currentUser]?.displayName || currentUser);
+  document.getElementById("account-label").textContent = label;
+  document.getElementById("auth-active-name").textContent = currentUser === "owner" ? "Owner (Default)" : `${label} (@${currentUser})`;
+  document.getElementById("btn-use-owner").classList.toggle("hidden", currentUser === "owner");
+}
 
 const WEEKLY_ROTATION = {
   0: { day: "Sunday", coreTitle: "Weekly Notes Review", coreSteps: ["Review Mon–Sat short notes (45m)", "Set next week's DevOps & DSA target"], practiceTitle: "Light Project / DSA Recap", practiceSteps: ["Polish 1 project detail or weak DSA pattern", "Rest & recharge for Monday"] },
@@ -56,6 +89,7 @@ function createInitialState() {
     selectedPartId: null,
     showAll: false,
     showEarlier: false,
+    heatRange: 28,
     dailyNote: "",
     heatmap: { [today]: 1 },
     devopsProgress: 10,
@@ -126,23 +160,29 @@ let serverAvailable = false;
 // ==================== PERSISTENCE ====================
 
 async function loadState() {
+  state = createInitialState();
+  serverAvailable = false;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(activeStorageKey());
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.version === 8) state = mergeDefaults(parsed);
     }
   } catch {}
-  try {
-    const res = await fetch("/api/state", { cache: "no-store" });
-    if (res.ok) {
-      serverAvailable = true;
-      const data = await res.json();
-      if (data && data.version === 8) state = mergeDefaults(data);
-      else await saveServer();
-      setSyncUI(true);
+  if (currentUser === "owner") {
+    try {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (res.ok) {
+        serverAvailable = true;
+        const data = await res.json();
+        if (data && data.version === 8) state = mergeDefaults(data);
+        else await saveServer();
+        setSyncUI(true);
+      }
+    } catch {
+      setSyncUI(false);
     }
-  } catch {
+  } else {
     setSyncUI(false);
   }
 
@@ -187,8 +227,8 @@ async function saveServer() {
 function persist() {
   const doneCount = state.dailyParts.filter((p) => p.done).length;
   state.heatmap[todayISO()] = doneCount === 0 ? 1 : doneCount <= 2 ? 2 : doneCount <= 5 ? 3 : 4;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-  saveServer();
+  try { localStorage.setItem(activeStorageKey(), JSON.stringify(state)); } catch {}
+  if (currentUser === "owner") saveServer();
 }
 
 function setSyncUI(online) {
@@ -400,7 +440,9 @@ function tickClock() {
   document.getElementById("live-clock").textContent = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
   const hr = now.getHours();
   const word = hr < 12 ? "Morning" : hr < 17 ? "Afternoon" : "Evening";
-  document.getElementById("hero-greeting").innerHTML = `<span>Good</span> <span>${word}</span>`;
+  const accounts = getAccounts();
+  const nameSuffix = currentUser === "owner" ? "" : `, ${escapeHtml(accounts[currentUser]?.displayName || currentUser)}`;
+  document.getElementById("hero-greeting").innerHTML = `<span>Good</span> <span>${word}${nameSuffix}</span>`;
 
   const h = currentHourFloat();
   const livePart = state.dailyParts.find((p) => partStatus(p, h) === "active");
@@ -836,10 +878,17 @@ function makeRowCard(p) {
 }
 
 function renderMiniHeatmap() {
+  const days = state.heatRange === 90 ? 90 : 28;
   const grid = document.getElementById("mini-heatmap");
+  grid.classList.toggle("grid-90", days === 90);
+  document.getElementById("btn-heat-range").textContent = days === 90 ? "28D" : "90D";
+  document.getElementById("heatmap-title").textContent = `${days}-DAY STREAK PULSE`;
+  document.getElementById("streak-goal-text").textContent = `${state.streak} / 90 days`;
+  document.getElementById("streak-goal-fill").style.width = `${Math.min(100, Math.max(2, Math.round((state.streak / 90) * 100)))}%`;
+
   grid.innerHTML = "";
   const today = new Date();
-  for (let i = 27; i >= 0; i--) {
+  for (let i = days - 1; i >= 0; i--) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const iso = d.toISOString().slice(0, 10);
@@ -980,9 +1029,36 @@ const COMMANDS = [
   { label: "Theme: Electric Cyan", hint: "Vibe", run: () => { state.theme = "cyan"; applyTheme("cyan"); persist(); renderToday(); } },
   { label: "Theme: Tokyo Sunset", hint: "Vibe", run: () => { state.theme = "sunset"; applyTheme("sunset"); persist(); renderToday(); } },
   { label: "Copy PA Check-In Summary", hint: "Export", run: () => copyPASummary() },
+  { label: "Switch Account / Sign Up", hint: "Profile", run: () => openAuthModal("login") },
   { label: "Download JSON Backup", hint: "Backup", run: () => exportBackupJSON() },
   { label: "Restore JSON Backup", hint: "Import", run: () => document.getElementById("backup-file-input").click() }
 ];
+
+function openAuthModal(mode = "login") {
+  authMode = mode;
+  document.getElementById("auth-error").textContent = "";
+  document.getElementById("tab-auth-login").classList.toggle("active", mode === "login");
+  document.getElementById("tab-auth-signup").classList.toggle("active", mode === "signup");
+  document.getElementById("auth-name-wrap").classList.toggle("hidden", mode === "login");
+  document.getElementById("btn-auth-submit").textContent = mode === "login" ? "Sign In" : "Create Account";
+  document.getElementById("auth-overlay").classList.remove("hidden");
+}
+
+function closeAuthModal() {
+  document.getElementById("auth-overlay").classList.add("hidden");
+}
+
+async function switchProfile(userKey) {
+  currentUser = userKey;
+  try { localStorage.setItem(ACTIVE_USER_KEY, userKey); } catch {}
+  updateAccountUI();
+  await loadState();
+  applyTheme(state.theme);
+  tickClock();
+  renderToday();
+  renderRoadmap();
+  renderLounge();
+}
 
 function openCmdPalette() {
   const ov = document.getElementById("cmd-overlay");
@@ -1091,7 +1167,73 @@ function bindEvents() {
       else closeCmdPalette();
     } else if (e.key === "Escape") {
       closeCmdPalette();
+      closeAuthModal();
     }
+  });
+
+  // Auth Modal Events
+  document.getElementById("btn-account").addEventListener("click", () => openAuthModal("login"));
+  document.getElementById("btn-close-auth").addEventListener("click", closeAuthModal);
+  document.getElementById("auth-overlay").addEventListener("click", (e) => {
+    if (e.target.id === "auth-overlay") closeAuthModal();
+  });
+  document.getElementById("tab-auth-login").addEventListener("click", () => openAuthModal("login"));
+  document.getElementById("tab-auth-signup").addEventListener("click", () => openAuthModal("signup"));
+  document.getElementById("btn-use-owner").addEventListener("click", async () => {
+    await switchProfile("owner");
+    closeAuthModal();
+    showToast("Switched back to Owner profile");
+  });
+  document.getElementById("auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("auth-error");
+    const username = document.getElementById("auth-username").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const password = document.getElementById("auth-password").value;
+    const displayName = document.getElementById("auth-display-name").value.trim();
+
+    if (!username || username === "owner") {
+      errEl.textContent = "Choose a valid username (letters/numbers, not 'owner').";
+      return;
+    }
+    if (password.length < 4) {
+      errEl.textContent = "Password must be at least 4 characters.";
+      return;
+    }
+    const accounts = getAccounts();
+    if (authMode === "signup") {
+      if (accounts[username]) {
+        errEl.textContent = "Username already exists. Sign in instead.";
+        return;
+      }
+      const salt = `${username}-${Date.now()}`;
+      const hash = await hashSecret(salt, password);
+      accounts[username] = { displayName: displayName || username, salt, hash };
+      saveAccounts(accounts);
+      await switchProfile(username);
+      closeAuthModal();
+      showToast(`Account created! Welcome, ${accounts[username].displayName}`);
+    } else {
+      const record = accounts[username];
+      if (!record) {
+        errEl.textContent = "Account not found. Switch to Create Account.";
+        return;
+      }
+      const hash = await hashSecret(record.salt, password);
+      if (hash !== record.hash) {
+        errEl.textContent = "Incorrect password.";
+        return;
+      }
+      await switchProfile(username);
+      closeAuthModal();
+      showToast(`Signed in as ${record.displayName}`);
+    }
+    document.getElementById("auth-password").value = "";
+  });
+
+  document.getElementById("btn-heat-range").addEventListener("click", () => {
+    state.heatRange = state.heatRange === 90 ? 28 : 90;
+    persist();
+    renderMiniHeatmap();
   });
 
   document.querySelectorAll(".t-dot").forEach((d) => {
@@ -1220,6 +1362,7 @@ function bindEvents() {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
   await loadState();
+  updateAccountUI();
   applyTheme(state.theme);
   bindEvents();
   initTiltCards();

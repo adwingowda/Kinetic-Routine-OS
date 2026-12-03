@@ -46,6 +46,10 @@
 
     <div class="hud-right">
       <div class="hud-clock mono" id="live-clock">00:00:00</div>
+      <button id="btn-account" class="account-pill" title="Switch User / Sign Up">
+        <span class="acc-dot"></span>
+        <span id="account-label">Owner</span>
+      </button>
       <div class="theme-dots" title="Switch Theme">
         <button class="t-dot active" data-theme-pick="violet" aria-label="Hyper Violet"></button>
         <button class="t-dot" data-theme-pick="cyan" aria-label="Electric Cyan"></button>
@@ -65,6 +69,43 @@
         <kbd class="mono">ESC</kbd>
       </div>
       <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MULTI-USER LOGIN / SIGNUP MODAL ==================== -->
+  <div id="auth-overlay" class="cmd-overlay hidden" role="dialog" aria-modal="true">
+    <div class="auth-modal liquid-glass">
+      <div class="pop-head">
+        <div>
+          <span class="eyebrow">MULTI-USER PROFILES</span>
+          <h2 id="auth-heading" style="font-size:1.25rem;margin-top:2px">Switch or Create Profile</h2>
+        </div>
+        <button id="btn-close-auth" class="icon-close">&times;</button>
+      </div>
+
+      <div id="auth-current-box" class="auth-current-box">
+        <span class="small muted">Active Profile: <strong id="auth-active-name" style="color:var(--text)">Owner</strong></span>
+        <button id="btn-use-owner" class="btn-glass btn-xs">Switch to Owner</button>
+      </div>
+
+      <div class="pill-row" style="margin-bottom:14px">
+        <button class="pill active" id="tab-auth-login">Sign In</button>
+        <button class="pill" id="tab-auth-signup">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div id="auth-name-wrap" class="hidden">
+          <input type="text" id="auth-display-name" placeholder="Your name (e.g., Rahul)" />
+        </div>
+        <input type="text" id="auth-username" placeholder="Username (lowercase, no spaces)" required autocomplete="username" />
+        <input type="password" id="auth-password" placeholder="Password (min 4 chars)" required autocomplete="current-password" />
+        <div id="auth-error" class="small" style="color:#ff4d6d;min-height:18px"></div>
+        <button type="submit" id="btn-auth-submit" class="btn-glow full">Sign In</button>
+      </form>
+
+      <p class="small muted" style="margin-top:12px;line-height:1.45">
+        Each user gets separate tasks, DevOps/DSA progress, Anime, Books &amp; 90-day streak saved in this browser. Owner profile stays unlocked by default.
+      </p>
     </div>
   </div>
 
@@ -151,10 +192,18 @@
         <!-- Quick Live Focus & Consistency Mini-Card -->
         <div class="liquid-glass side-hero-card">
           <div class="card-top-row">
-            <span class="eyebrow">28-DAY PULSE</span>
-            <span id="readiness-mini" class="mono small accent-txt">0% Ready</span>
+            <span class="eyebrow" id="heatmap-title">90-DAY STREAK PULSE</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button id="btn-heat-range" class="btn-glass btn-xs">90D</button>
+              <span id="readiness-mini" class="mono small accent-txt">0% Ready</span>
+            </div>
           </div>
           <div id="mini-heatmap" class="mini-heatmap"></div>
+          <div class="streak-goal-row">
+            <span class="small muted">90-Day Challenge</span>
+            <span id="streak-goal-text" class="mono small accent-txt">1 / 90 days</span>
+          </div>
+          <div class="prog-thin" style="margin-bottom:0"><div id="streak-goal-fill" class="prog-thin-fill" style="width:1%"></div></div>
           <div class="coach-strip">
             <div class="coach-top">
               <span class="eyebrow">PA INSIGHT</span>

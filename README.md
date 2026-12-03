@@ -15,7 +15,7 @@ An interactive, time-aware daily routine, IT placement preparation tracker, and 
 - **Focus Timer + Synthesized Soundscape:** Circular SVG countdown timer with **Web Audio API** synthesized ambient audio (*Rain*, *Deep Hum*, *Cafe Noise*), animated equalizer bars, completion chime, and browser notifications.
 - **DevOps & IT Placement Syllabus Matrix:** Dedicated progress ring for **Tutedude DevOps** plus interactive checklists for **DSA, Java, SQL & DBMS, Operating Systems, Computer Networks, and Projects & Interview Voice**.
 - **Chill, Reading & Sleep Lounge:** Anime episode watchlist (`+1 Ep`), 5-book shelf (`+10 pages`), Substack curiosity log, and a 3-phase circadian sleep reset tracker (`1:00 AM -> 11:30 PM`).
-- **Dual Persistence + Portable Backups:** Saves automatically to browser `localStorage` (`AUTO-SAVE`) on static hosting like Vercel, syncs to `routine_state.json` when run via the local Python server, and supports **Export / Import JSON** backups + **Copy PA Summary**.
+- **Dual Persistence + Multi-User Profiles + 90-Day Streak:** Opens straight into the **Owner** workspace with zero login wall, while letting other users create separate password-protected profiles (`Sign In / Create Account`) with isolated storage and a **28D / 90D Streak Pulse** tracker. Supports **Export / Import JSON** backups + **Copy PA Summary**.
 - **Installable PWA:** Includes `manifest.json`, SVG icon, and a Service Worker (`sw.js`) for offline caching.
 
 ---
