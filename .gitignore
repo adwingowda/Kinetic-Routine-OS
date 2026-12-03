@@ -1,0 +1,6 @@
+dashboard/routine_state.json
+dashboard/__pycache__/
+.vercel/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/((?!api|styles\\.css|app\\.js|manifest\\.json|sw\\.js|icon\\.svg).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(index\\.html|styles\\.css|app\\.js|sw\\.js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
+  ]
+}

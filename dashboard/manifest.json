@@ -1,0 +1,17 @@
+{
+  "name": "KINETIC — Routine & Placement OS",
+  "short_name": "KINETIC",
+  "description": "Dynamic 8-part IT placement routine, Tutedude DevOps sprint, DSA tracker, and Anime/Books lounge.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05050a",
+  "theme_color": "#a855f7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

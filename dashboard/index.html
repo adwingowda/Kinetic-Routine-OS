@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="violet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05050a" />
+  <title>KINETIC // Routine & Placement OS</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Live Interactive Constellation Canvas & FX Canvas -->
+  <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span class="toast-pulse"></span>
+    <span id="toast-msg">Ready</span>
+  </div>
+
+  <!-- ==================== TOP FLOATING HUD BAR ==================== -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <div class="hud-brand">
+        <span class="brand-spark"></span>
+        <span class="kinetic-font">KINETIC</span>
+      </div>
+      <div class="hud-live-pill" id="hud-live-pill">
+        <span class="dot-live"></span>
+        <span id="hud-chapter-label">Loading...</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <button id="btn-spotlight" class="spotlight-btn" title="Open Command Palette (Ctrl + K)">
+        <span class="cmd-icon">&#8984;</span>
+        <span>Quick Command...</span>
+        <kbd class="mono">Ctrl K</kbd>
+      </button>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-clock mono" id="live-clock">00:00:00</div>
+      <div class="theme-dots" title="Switch Theme">
+        <button class="t-dot active" data-theme-pick="violet" aria-label="Hyper Violet"></button>
+        <button class="t-dot" data-theme-pick="cyan" aria-label="Electric Cyan"></button>
+        <button class="t-dot" data-theme-pick="sunset" aria-label="Tokyo Sunset"></button>
+      </div>
+      <div id="sync-chip" class="sync-chip mono">LOCAL</div>
+      <button id="btn-export-pa" class="btn-glow btn-sm">Copy PA</button>
+    </div>
+  </header>
+
+  <!-- ==================== CTRL+K COMMAND PALETTE ==================== -->
+  <div id="cmd-overlay" class="cmd-overlay hidden" role="dialog" aria-modal="true">
+    <div class="cmd-modal liquid-glass">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix mono">&gt;</span>
+        <input type="text" id="cmd-input" placeholder="Type a command (e.g., 'today', 'devops', 'anime', 'rain', 'timer', 'copy')..." autocomplete="off" />
+        <kbd class="mono">ESC</kbd>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING FOCUS TIMER POPOVER ==================== -->
+  <div id="timer-popover" class="timer-popover liquid-glass hidden">
+    <div class="pop-head">
+      <span class="eyebrow">CHRONO + AMBIENCE</span>
+      <button id="btn-close-timer" class="icon-close">&times;</button>
+    </div>
+    <div class="pop-timer-row">
+      <svg class="pop-ring" viewBox="0 0 90 90">
+        <circle class="ring-bg" cx="45" cy="45" r="38" />
+        <circle id="timer-ring" class="ring-fg" cx="45" cy="45" r="38" />
+      </svg>
+      <div>
+        <div id="timer-display" class="pop-digits mono">25:00</div>
+        <div id="timer-status" class="small muted">Ready to focus</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <button class="pill active" data-mins="25">25m</button>
+      <button class="pill" data-mins="45">45m</button>
+      <button class="pill" data-mins="90">90m</button>
+    </div>
+    <div class="pop-btns">
+      <button id="btn-timer-toggle" class="btn-glow flex-1">Start</button>
+      <button id="btn-timer-reset" class="btn-glass">Reset</button>
+    </div>
+    <div class="pop-sound">
+      <div class="sound-head">
+        <span class="eyebrow">SOUNDSCAPE</span>
+        <div id="eq-bars" class="eq-bars"><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="pill-row">
+        <button class="pill-sm" data-sound="rain">Rain</button>
+        <button class="pill-sm" data-sound="hum">Deep</button>
+        <button class="pill-sm" data-sound="cafe">Cafe</button>
+        <button class="pill-sm active" data-sound="off">Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN VIEWPORT ==================== -->
+  <main class="viewport">
+
+    <!-- ==================== VIEW 1: TODAY ==================== -->
+    <section id="view-today" class="view active">
+      <div class="bento-hero">
+        <!-- Kinetic Hero Card (Radial Day Dial) -->
+        <div class="liquid-glass hero-card">
+          <div class="hero-content">
+            <div class="eyebrow" id="today-kicker">THURSDAY &bull; DYNAMIC FLOW</div>
+            <h1 id="hero-greeting" class="hero-title kinetic-font">
+              <span>Good</span> <span>Evening</span>
+            </h1>
+            <p id="today-sub" class="hero-sub">Loading today&rsquo;s focus...</p>
+
+            <div class="hero-metrics">
+              <div class="h-metric">
+                <span class="h-val mono" id="streak-val">1d</span>
+                <span class="h-lbl">Streak</span>
+              </div>
+              <div class="h-metric">
+                <span class="h-val mono" id="devops-hero-val">10%</span>
+                <span class="h-lbl">DevOps #1</span>
+              </div>
+              <div class="h-metric">
+                <span class="h-val mono" id="sleep-hero-val">12:30 AM</span>
+                <span class="h-lbl">Sleep Target</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Radial 24h / 8-Block Orbital Clock -->
+          <div class="orbital-box">
+            <svg id="orbital-svg" class="orbital-svg" viewBox="0 0 180 180"></svg>
+            <div class="orbital-center">
+              <div id="kpi-done" class="orbital-num mono">0/8</div>
+              <div class="orbital-lbl">DONE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Live Focus & Consistency Mini-Card -->
+        <div class="liquid-glass side-hero-card">
+          <div class="card-top-row">
+            <span class="eyebrow">28-DAY PULSE</span>
+            <span id="readiness-mini" class="mono small accent-txt">0% Ready</span>
+          </div>
+          <div id="mini-heatmap" class="mini-heatmap"></div>
+          <div class="coach-strip">
+            <div class="coach-top">
+              <span class="eyebrow">PA INSIGHT</span>
+              <button id="btn-next-tip" class="btn-glass btn-xs">Next &rarr;</button>
+            </div>
+            <p id="coach-tip" class="small muted"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Forward-Moving Timeline Scrubber -->
+      <div class="liquid-glass scrubber-panel">
+        <div class="scrubber-top">
+          <span class="eyebrow" id="scrubber-label">REMAINING TODAY (MOVES WITH CLOCK)</span>
+          <div class="scrubber-btns">
+            <button id="btn-toggle-all" class="btn-glass btn-sm">Show All 8</button>
+            <button id="btn-add-task" class="btn-glass btn-sm">+ Task</button>
+          </div>
+        </div>
+        <div id="timeline-track" class="timeline-track"></div>
+      </div>
+
+      <!-- Add Task Bar -->
+      <div id="custom-task-form" class="liquid-glass add-bar hidden">
+        <input type="text" id="new-task-title" placeholder="Add a custom task for today..." />
+        <input type="text" id="new-task-time" placeholder="Time (e.g. 5:00 PM)" class="w-sm" />
+        <button id="btn-save-task" class="btn-glow">Add</button>
+      </div>
+
+      <!-- Active Now Spotlight -->
+      <div id="now-container"></div>
+
+      <!-- Up Next & Earlier Drawer -->
+      <div id="custom-tasks-section" class="sec-wrap hidden">
+        <h2 class="sec-label">Added Today</h2>
+        <div id="custom-tasks-list" class="cards-col"></div>
+      </div>
+
+      <div id="upcoming-section" class="sec-wrap">
+        <h2 class="sec-label">Up Next Today</h2>
+        <div id="upcoming-list" class="cards-col"></div>
+      </div>
+
+      <div id="earlier-section" class="sec-wrap hidden">
+        <button id="btn-toggle-earlier" class="collapse-bar liquid-glass">
+          <span id="earlier-label">Earlier today</span>
+          <span>&#9662;</span>
+        </button>
+        <div id="earlier-list" class="cards-col hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DEVOPS & SKILLS ==================== -->
+    <section id="view-roadmap" class="view">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow">SKILL TELEMETRY</span>
+          <h1 class="kinetic-font">DevOps &amp; Placement Matrix</h1>
+        </div>
+        <div class="liquid-glass readiness-badge">
+          <span class="small muted">Placement Readiness</span>
+          <strong id="overall-readiness" class="mono accent-txt">0%</strong>
+        </div>
+      </div>
+
+      <!-- DevOps Priority Card -->
+      <div class="liquid-glass devops-panel">
+        <div class="devops-ring-box">
+          <svg class="devops-ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="50" />
+            <circle id="devops-ring-fg" class="ring-fg" cx="60" cy="60" r="50" />
+          </svg>
+          <div class="orbital-center">
+            <span id="devops-pct" class="mono" style="font-size:1.35rem;font-weight:700">10%</span>
+          </div>
+        </div>
+        <div class="devops-body">
+          <div class="devops-head">
+            <div>
+              <span class="tag-pill">Priority #1</span>
+              <h2>Tutedude DevOps Course</h2>
+            </div>
+            <span class="small muted">Morning (8–10 AM) + Night (10:15–11 PM)</span>
+          </div>
+          <input type="range" id="devops-slider" min="0" max="100" value="10" class="slider" />
+          <div id="devops-list" class="module-grid"></div>
+        </div>
+      </div>
+
+      <div id="subjects-grid" class="two-col"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: ANIME, BOOKS & SLEEP ==================== -->
+    <section id="view-lounge" class="view">
+      <div class="view-header">
+        <div>
+          <span class="eyebrow">LIFE &amp; RECHARGE</span>
+          <h1 class="kinetic-font">Anime, Books &amp; Sleep</h1>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="liquid-glass pad-box">
+          <div class="card-top-row">
+            <div>
+              <span class="eyebrow">OTAKU ZONE</span>
+              <h2>Anime Watchlist</h2>
+            </div>
+            <button id="btn-toggle-anime" class="btn-glass btn-sm">+ Add</button>
+          </div>
+          <div id="anime-form" class="add-bar-inner hidden">
+            <input type="text" id="new-anime-title" placeholder="Anime title..." />
+            <input type="number" id="new-anime-total" value="12" min="1" class="w-xs" />
+            <button id="btn-save-anime" class="btn-glow btn-sm">Add</button>
+          </div>
+          <div id="anime-list" class="cards-col"></div>
+        </div>
+
+        <div class="liquid-glass pad-box">
+          <div class="card-top-row">
+            <div>
+              <span class="eyebrow">11:00 – 11:30 PM</span>
+              <h2>Your 5-Book Shelf</h2>
+            </div>
+          </div>
+          <div id="books-list" class="cards-col"></div>
+        </div>
+
+        <div class="liquid-glass pad-box">
+          <div class="card-top-row">
+            <div>
+              <span class="eyebrow">CIRCADIAN RESET</span>
+              <h2>Sleep Fix (1 AM &rarr; 11:30 PM)</h2>
+            </div>
+          </div>
+          <div class="pill-row" id="sleep-phases" style="margin-bottom:14px">
+            <button class="pill active" data-phase="1">Phase 1 &bull; 12:30 AM</button>
+            <button class="pill" data-phase="2">Phase 2 &bull; 12:00 AM</button>
+            <button class="pill" data-phase="3">Phase 3 &bull; 11:30 PM</button>
+          </div>
+          <div class="sleep-grid">
+            <label class="field"><span class="small muted">Slept at</span><input type="time" id="sleep-bed" value="00:30" /></label>
+            <label class="field"><span class="small muted">Woke at</span><input type="time" id="sleep-wake" value="07:30" /></label>
+            <button id="btn-log-sleep" class="btn-glow">Log</button>
+          </div>
+          <div id="sleep-logs" class="cards-col" style="margin-top:12px"></div>
+        </div>
+
+        <div class="liquid-glass pad-box">
+          <div class="card-top-row">
+            <div>
+              <span class="eyebrow">10:00 – 10:30 AM CAFE</span>
+              <h2>Substack &amp; Reflection</h2>
+            </div>
+          </div>
+          <div class="add-bar-inner">
+            <input type="text" id="new-substack-title" placeholder="Article or idea learned today..." />
+            <button id="btn-save-substack" class="btn-glow btn-sm">Save</button>
+          </div>
+          <div id="substack-list" class="cards-col"></div>
+          <div class="divider"></div>
+          <span class="eyebrow">PA CHECK-IN NOTE</span>
+          <textarea id="daily-note" rows="2" placeholder="Wins or notes for tonight's check-in..." style="margin-top:8px"></textarea>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span class="eyebrow">PORTABLE BACKUP</span>
+            <div style="display:flex;gap:8px">
+              <button id="btn-backup-export" class="btn-glass btn-sm">Export JSON</button>
+              <button id="btn-backup-import" class="btn-glass btn-sm">Import JSON</button>
+              <input type="file" id="backup-file-input" accept="application/json" class="hidden" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FLOATING MAGNIFYING OS DOCK ==================== -->
+  <nav class="os-dock-wrap" aria-label="OS Dock">
+    <div class="os-dock liquid-glass">
+      <button class="dock-item active" data-view="today" data-tip="Today's Flow">
+        <span class="dock-glyph">&#9673;</span>
+      </button>
+      <button class="dock-item" data-view="roadmap" data-tip="DevOps & Skills">
+        <span class="dock-glyph">&#9670;</span>
+      </button>
+      <button class="dock-item" data-view="lounge" data-tip="Anime, Books & Sleep">
+        <span class="dock-glyph">&#10022;</span>
+      </button>
+      <div class="dock-sep"></div>
+      <button class="dock-item" id="dock-timer-btn" data-tip="Timer & Ambience">
+        <span class="dock-glyph">&#9201;</span>
+      </button>
+      <button class="dock-item" id="dock-cmd-btn" data-tip="Commands (Ctrl+K)">
+        <span class="dock-glyph">&#8984;</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
